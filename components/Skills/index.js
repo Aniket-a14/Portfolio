@@ -14,7 +14,7 @@ export default function Skills({ projects = [] }) {
     <section id="skills" aria-labelledby="skills-title" className="bg-ground px-[3vw] pb-[10vh] pt-[8vh]">
       <div className="mx-auto max-w-[1500px]">
         <header className="mb-[6vh] grid gap-x-[3vw] border-t border-ink pt-4 md:grid-cols-[2fr_8fr]">
-          <p className="folio text-vermilion">Project references</p>
+          <p className="folio text-vermilion">№ 03 — Index of capabilities</p>
           <h2 id="skills-title" className="display text-[clamp(2.4rem,5.4vw,5.4rem)] font-light leading-none">
             <WordsInView text="Skills, with page references" />
           </h2>

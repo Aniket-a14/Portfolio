@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import { Disc3 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -15,15 +14,16 @@ import { useTransitionContext } from "@/components/providers/TransitionProvider"
 
 // `href` without a leading slash is a section on the home page; with one it is a route.
 const navLinks = [
-  { name: "Work", href: "projects" },
   { name: "About", href: "about" },
+  { name: "Projects", href: "projects" },
   { name: "Experience", href: "experience" },
   { name: "Blogs", href: "/blogs" },
   { name: "Contact", href: "/contact" },
 ];
-const SPY_IDS = ["hero", "projects", "about", "skills", "experience", "blogs", "contact"];
-const SPY_TO_NAV = { hero: null, about: "about", skills: "about", projects: "projects", experience: "experience", blogs: "blogs", contact: null };
+const SPY_IDS = ["hero", "about", "skills", "projects", "experience", "blogs", "testimonials", "contact"];
+const SPY_TO_NAV = { hero: null, about: "about", skills: "about", projects: "projects", experience: "experience", blogs: "blogs", testimonials: null, contact: null };
 
+const pad = (n) => String(n).padStart(2, "0");
 const realHref = (href) => (href.startsWith("/") ? href : `/#${href}`);
 
 const Navbar = () => {
@@ -32,10 +32,23 @@ const Navbar = () => {
   const lenis = useLenis();
   const [isOpen, setIsOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [slim, setSlim] = useState(false);
   const [spy, setSpy] = useState(null);
+  const [date, setDate] = useState("");
 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+
+  useEffect(() => {
+    setDate(new Date().toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }));
+  }, []);
+
+  useEffect(() => {
+    const on = () => setSlim(window.scrollY > 80);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   // Scroll-spy: only meaningful on the home page where the sections exist.
   useEffect(() => {
@@ -85,46 +98,71 @@ const Navbar = () => {
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50 border-b border-ink bg-ground">
-      <div className="portfolio-shell portfolio-masthead">
+      <div
+        className={`folio flex items-center justify-between overflow-hidden px-[3vw] transition-[max-height,padding,opacity,border-color] duration-500 ease-[cubic-bezier(.76,0,.24,1)] md:grid md:grid-cols-[1fr_auto_1fr] md:border-b md:border-ink/15 ${slim ? "max-h-0 border-transparent py-0 opacity-0" : "max-h-16 py-2.5 opacity-100 md:py-2"}`}
+        aria-hidden={slim}
+      >
+        <span className="hidden text-ink/70 md:block">{date || " "}</span>
         <button
-          type="button"
           onClick={() => setIsSheetOpen(true)}
-          className="flex items-center gap-2.5 text-left"
+          className="group flex items-center gap-3 justify-self-start md:justify-self-center"
           aria-label="Aniket Saha, open profile"
         >
-          <Avatar className="size-7 border border-ink/20">
+          <Avatar className="h-7 w-7 border border-ink/20">
             <AvatarImage src="/logo-112.jpg" loading="eager" alt="" />
             <AvatarFallback className="bg-ink/5 text-[11px]">AS</AvatarFallback>
           </Avatar>
-          <span className="display text-[1.6rem] leading-none tracking-[-0.02em]">Aniket Saha</span>
+          <span className="display text-[clamp(1.4rem,3vw,2.2rem)] font-normal normal-case leading-none tracking-[-0.02em]">Aniket Saha</span>
         </button>
-        <nav aria-label="Primary" className="portfolio-masthead-nav">
-          {navLinks.map((link) => (
+        <div className="hidden items-center justify-end gap-5 md:flex">
+          <span className="hidden text-ink/70 xl:inline">Portfolio · Vol. 2026</span>
+          <div className="flex items-center gap-2">
+            <SearchButton labelFrom="lg" />
+            <ThemeToggle />
+          </div>
+        </div>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          {indexButton("")}
+        </div>
+      </div>
+
+      <nav aria-label="Primary" className={`relative min-h-[3.4rem] items-center justify-center px-[3vw] py-2.5 md:min-h-0 md:flex md:gap-[clamp(1rem,3.4vw,3.4rem)] ${slim ? "flex" : "hidden"}`}>
+        <button
+          onClick={() => setIsSheetOpen(true)}
+          className={`absolute left-[3vw] items-center gap-2 md:hidden ${slim ? "flex" : "hidden"}`}
+          aria-label="Aniket Saha, open profile"
+        >
+          <span className="display text-xl leading-none tracking-[-0.02em]">Aniket Saha</span>
+        </button>
+
+        <div className="hidden items-center gap-[clamp(1rem,3.4vw,3.4rem)] md:flex">
+          {navLinks.map((link, i) => (
             <a
               key={link.name}
               href={realHref(link.href)}
-              onClick={(event) => onNav(event, link)}
-              aria-current={isActive(link) ? (link.href.startsWith("/") ? "page" : "location") : undefined}
+              onClick={(e) => onNav(e, link)}
+              aria-current={isActive(link) ? "page" : undefined}
+              className="group relative py-1 text-[0.85rem] font-medium"
             >
+              <em className="folio mr-2 align-super text-[11px] not-italic text-vermilion">{pad(i + 1)}</em>
               {link.name}
+              <span className={`absolute inset-x-0 bottom-0 h-px origin-left bg-ink transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] ${isActive(link) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} />
             </a>
           ))}
-        </nav>
-        <div className="portfolio-masthead-controls">
-          <div className="hidden md:block"><SearchButton labelFrom="lg" /></div>
-          <button
-            type="button"
-            aria-label="Open soundtrack"
-            aria-controls="music-player"
-            onClick={() => window.dispatchEvent(new Event("music:open"))}
-            className="portfolio-soundtrack-control"
-          >
-            <Disc3 size={16} aria-hidden="true" />
-          </button>
-          <ThemeToggle />
-          <div className="md:hidden">{indexButton("")}</div>
         </div>
-      </div>
+
+        <div className="absolute right-[3vw] flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          {indexButton("")}
+        </div>
+        {slim && (
+          <div className="absolute right-[3vw] hidden items-center gap-2 md:flex">
+            <SearchButton labelFrom="lg" />
+            <ThemeToggle />
+          </div>
+        )}
+      </nav>
 
       <motion.div style={{ scaleX: progress }} className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-vermilion-bright" aria-hidden="true" />
 
@@ -149,7 +187,7 @@ const Navbar = () => {
                 Search the site <span aria-hidden="true">⌕</span>
               </button>
               <p className="folio my-3 text-ink/70">Contents</p>
-              {navLinks.map((link) => (
+              {navLinks.map((link, i) => (
                 <a
                   key={link.name}
                   href={realHref(link.href)}
@@ -157,6 +195,7 @@ const Navbar = () => {
                   className="flex items-baseline justify-between border-t border-ink/15 py-3.5"
                 >
                   <span className="display text-[2.6rem] font-light leading-none">{link.name}</span>
+                  <i className="folio not-italic text-vermilion">{pad(i + 1)}</i>
                 </a>
               ))}
               <div className="folio mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink pt-4 text-ink/70">

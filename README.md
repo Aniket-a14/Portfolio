@@ -1,26 +1,73 @@
-# Aniket Saha — Portfolio
+<h1 align="center">Aniket Saha &mdash; Portfolio</h1>
+<p align="center">
+  A premium, high-performance cinematic experience built with <b>Next.js 15</b> and <b>Framer Motion</b>.
+  <br />
+  Inspired by the craft of <i>Awwwards</i> and <i>Dribbble</i>.
+</p>
 
-Case studies, writing, and experience from my work on AI systems and the web. [View the portfolio](https://www.aniketdesign.in/).
+<p align="center">
+  <a href="https://aniketdesign.in/">Live Experience</a> &bull;
+  <a href="#the-philosophy">Design Philosophy</a> &bull;
+  <a href="#the-craft">The Craft</a> &bull;
+  <a href="#tech-stack">Technical Layer</a>
+</p>
 
-The homepage leads with project evidence. SRA shows the traceability workflow and links to the source at a specific revision. The other case studies distinguish measurements, implementation choices, and limitations. Project narratives live in `content/projects/`. The visual design uses a print-style palette and an on-demand film and soundtrack.
+---
 
-## Development
+## The Philosophy
 
-This project uses Next.js App Router, React, Tailwind CSS, and pnpm.
+This site takes me back to my roots. Inspired by high-end design showcases, I wanted to move away from rigid, generic templates and reimagine how we tell our own stories through digital interfaces. It’s a study in **Brutalism-meets-Minimalism**, where every pixel and every transition is designed to create a meaningful, professional narrative.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
+## Visual Language
+
+The visual identity is defined by a careful balance of classical elegance and modern technical depth.
+
+| Element | Specification |
+| :--- | :--- |
+| **Typography** | *Playfair Display* for titles &bull; *Roboto* for content |
+| **Color Space** | `#E8E6E1` (Paper) $\rightarrow$ `#000000` (Obsidian) |
+| **Grid** | Custom 12-column liquid grid with 7xl max-width |
+| **Aesthetics** | Glassmorphism &bull; High-density typography &bull; Minimalist contrast |
+
+## The Craft
+
+### 🎞️ Cinematic Motion
+Built on the **Lenis** smooth-scrolling engine, the portfolio features a scrollex-based architecture. Using **Framer Motion**, I’ve implemented:
+- **Sticky Scroll-telling:** Technical proficiency is revealed module-by-module, giving each language its own stage.
+- **Micro-interactions:** Subtle cursor follows and hover-triggered glows that make the interface feel alive.
+- **Reveal Sequences:** Custom-orchestrated entrance animations for a premium first-impression.
+
+### 🧩 Interaction Patterns
+- **The Profile Sheet:** A portal-based, sliding drawer that isolates content via React Portals to maintain background blur integrity.
+- **Dynamic Heatmaps:** Real-time GitHub contribution visualizers embedded within the profile architecture.
+- **Text Reveal Logic:** Precise scroll-linked text opacity transitions for narrative engagement.
+
+---
+
+## Technical Layer
+
+### Core
+- **Framework:** Next.js 15 (App Router)
+- **Runtime:** React 19
+- **Motion:** Framer Motion, GSAP
+- **Interactions:** Lenis, MagicUI
+
+### Project Structure
+- `app/` &mdash; The technical backbone and routing.
+- `components/` &mdash; Atomic design system modules.
+- `lib/` &mdash; Unified data and SEO source of truth.
+
+## Getting Started
+
+```bash
+git clone https://github.com/Aniket-a14/Portfolio.git
+npm install
+npm run dev
 ```
 
-## Verification
+---
 
-Run `pnpm lint` and `pnpm build`, then start the production build with `pnpm start --port 4754`. The browser smoke check uses Python Playwright and a local Chrome installation.
-
-```sh
-python3 scripts/check-homepage.py http://localhost:4754 --channel chrome
-```
-
-The check covers four viewport sizes, the work shortcut, all four project links, the soundtrack controls, the theme switch, and the trailer dialog when a film URL is configured. Add `--output` with a directory path to capture screenshots.
-
-For design review, check that the project evidence appears in the first viewport or just below it, the covers and controls leave project text unobstructed, and published claims lead to an implementation or a documented limitation.
+<p align="center">
+  Built by <a href="https://github.com/Aniket-a14">Aniket Saha</a><br />
+  <i>Designing systems, not just applications.</i>
+</p>

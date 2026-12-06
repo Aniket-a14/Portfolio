@@ -53,7 +53,7 @@ const Blogs = () => {
     <section id="blogs" aria-labelledby="blogs-title" className="bg-ground px-[3vw] pb-[10vh] pt-[8vh]">
       <div className="mx-auto max-w-[1500px]">
         <header className="mb-[6vh] grid gap-x-[3vw] border-t border-ink pt-4 md:grid-cols-[2fr_8fr]">
-          <p className="folio text-vermilion">From Medium</p>
+          <p className="folio text-vermilion">№ 06 — Articles <span className="text-ink/70">({String(blogs.length).padStart(2, "0")})</span></p>
           <h2 id="blogs-title" className="display text-[clamp(2.6rem,6vw,6rem)] font-light leading-none"><WordsInView text="My articles" /></h2>
         </header>
 

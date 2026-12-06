@@ -87,7 +87,7 @@ const Footer = () => {
   return (
     <footer id="contact" className="relative z-10 overflow-hidden bg-ground px-[3vw] pt-[8vh] text-ink">
       <div className="mx-auto flex min-h-[80vh] max-w-[1500px] flex-col">
-        <p className="folio border-t border-ink pt-4 text-vermilion">Contact</p>
+        <p className="folio border-t border-ink pt-4 text-vermilion">№ 08 — Correspondence</p>
 
         <button
           onClick={() => navigate("/contact", "• Contact", "down")}

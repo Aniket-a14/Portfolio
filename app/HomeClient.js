@@ -2,6 +2,7 @@
 import React, { useEffect } from "react";
 import { useLenis } from "lenis/react";
 import Navbar from "@/components/Navbar";
+import { useTransitionContext } from "@/components/providers/TransitionProvider";
 
 // The page body is composed on the server (app/page.js) and arrives as children, so
 // only the genuinely interactive sections ship client JavaScript. This shell owns the
@@ -10,6 +11,7 @@ const HEADER_OFFSET = 72;
 
 export default function HomeClient({ children }) {
   const lenis = useLenis();
+  const { isInitialLoadComplete } = useTransitionContext();
 
   useEffect(() => {
     const handleNav = (e) => {
@@ -22,18 +24,19 @@ export default function HomeClient({ children }) {
     return () => window.removeEventListener("nav-scroll", handleNav);
   }, [lenis]);
 
-  // Offset hash links that arrive from another page once Lenis is ready.
+  // Arriving from another page via /#section: the target does not exist until the
+  // home page has mounted, so scroll once the opening sequence has finished.
   useEffect(() => {
-    if (!lenis || !window.location.hash) return;
+    if (!isInitialLoadComplete || !window.location.hash) return;
     const id = window.location.hash.slice(1);
     const t = setTimeout(() => window.dispatchEvent(new CustomEvent("nav-scroll", { detail: { target: id } })), 200);
     return () => clearTimeout(t);
-  }, [lenis]);
+  }, [isInitialLoadComplete]);
 
   return (
     <div className="relative min-h-screen w-full bg-ground">
       <Navbar />
-      <main id="main" tabIndex={-1} className="outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className={`outline-none transition-opacity duration-1000 ease-in-out ${isInitialLoadComplete ? "opacity-100" : "opacity-0"}`}>{children}</main>
     </div>
   );
 }
