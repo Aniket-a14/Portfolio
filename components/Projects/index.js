@@ -1,81 +1,121 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTransitionContext } from "@/components/providers/TransitionProvider";
-import { Reveal, WordsInView } from "@/components/ui/Reveal";
 
-const pad = (n) => String(n).padStart(2, "0");
+const evidence = {
+  sra: {
+    description: "A requirements tool that checks whether the source code still backs up the specification.",
+    label: "Traceability workflow",
+    rows: [
+      ["sra check --deep --suggest", "Re-check links to source and suggest replacements."],
+      ["sra push", "Publish the updated traceability links."],
+    ],
+  },
+  "ai-friend": {
+    description: "A local voice companion with memory and interruption handling.",
+    rows: [
+      ["5.44 ms", "Measured cognitive gating latency"],
+      ["Unmeasured", "End-to-end speech latency"],
+    ],
+  },
+  "wizard-w2": {
+    description: "A local data agent that checks the evidence behind its answers.",
+    check: "Wizard recomputes the headline result using a second method. If the two answers disagree, it shows the mismatch.",
+  },
+  "crime-analysis-project": {
+    description: "A crime-analysis dashboard with a clear limit on what its data can support.",
+    months: 9,
+  },
+};
 
-function ProjectSpread({ project, index }) {
+function CaseLink({ project, children, className }) {
   const { navigate } = useTransitionContext();
   const router = useRouter();
   const href = `/project/${project.slug}`;
-  const flip = index % 2 === 1;
-
-  // Real anchors keep middle-click / new tab / crawlability; a plain click runs the
-  // page-turn transition. Hover and focus warm the route (the old rows were buttons,
-  // which Next never prefetches).
-  const go = (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    navigate(href, `• ${project.title}`, "down", "project");
-  };
   const warm = () => router.prefetch(href);
 
   return (
-    <Reveal
-      as="article"
-      className={`grid items-end gap-x-[5vw] gap-y-8 border-t border-ink/20 py-[6vh] md:grid-cols-[5fr_7fr] ${flip ? "md:grid-cols-[7fr_5fr]" : ""} ${index >= 2 ? "max-md:hidden" : ""}`}
-    >
-      <div className={flip ? "md:order-2" : ""}>
-        <span className="display mb-[2vh] block text-[clamp(4rem,10vw,9rem)] font-light italic leading-[.8] text-vermilion-bright" aria-hidden="true">{pad(index + 1)}</span>
-        <h3 className="display text-[clamp(2rem,4.4vw,4.2rem)] font-normal leading-none tracking-[-0.03em]">
-          <a href={href} onClick={go} onMouseEnter={warm} onFocus={warm} className="hover:text-vermilion">{project.title}</a>
-        </h3>
-        <p className="display my-6 max-w-[38ch] text-[1.08rem] italic leading-[1.55] text-ink/70">{project.tagline}</p>
-        {project.result && (
-          <p className="mb-6 max-w-[44ch] border-l-2 border-vermilion pl-4 text-[.98rem] leading-[1.5]">
-            <span className="folio mr-2 text-[11px] text-vermilion">Result</span>{project.result}
-          </p>
-        )}
-        <dl className="folio border-t border-ink text-[11px] normal-case tracking-[0.04em]">
-          {[["Role", project.role], ["When", project.timeline], ["Stack", (project.stack || project.languages || []).slice(0, 5).join(", ")]].map(([k, v]) => v && (
-            <div key={k} className="grid grid-cols-[4.5rem_1fr] border-b border-ink/20 py-2">
-              <dt className="uppercase tracking-[0.12em] text-ink/70">{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <a href={href} onClick={go} onMouseEnter={warm} onFocus={warm} className="group mt-6 inline-block border-b border-ink pb-0.5 text-[.95rem] font-medium hover:border-vermilion hover:text-vermilion">
-          Read the case study <i className="inline-block not-italic transition-transform duration-300 group-hover:translate-x-1.5">→</i>
-        </a>
-      </div>
+    <a href={href} onFocus={warm} onMouseEnter={warm} className={className} onClick={(event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      navigate(href, `• ${project.title}`, "down", "project");
+    }}>
+      {children}
+    </a>
+  );
+}
 
-      <figure>
-        <a href={href} onClick={go} tabIndex={-1} aria-hidden="true" className="group block overflow-hidden border border-ink bg-ink/5 p-2.5">
-          <div className="relative aspect-[3360/2280] overflow-hidden">
-            <Image src={project.image} alt="" fill sizes="(max-width: 768px) 100vw, 58vw" className="object-cover object-center transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.035]" />
-          </div>
-        </a>
-        <figcaption className="folio mt-3 text-[11px] text-ink/70">Fig. {index + 1} — {project.fullTitle || project.title}</figcaption>
-      </figure>
-    </Reveal>
+function EvidenceRows({ rows, commands = false }) {
+  return (
+    <dl className="portfolio-evidence-rows">
+      {rows.map(([term, detail]) => (
+        <div key={term}>
+          <dt>{commands ? <code>{term}</code> : term}</dt>
+          <dd>{detail}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
 export default function Projects({ projects = [] }) {
+  const lead = projects.find((project) => project.slug === "sra") || projects[0];
+  if (!lead) return null;
+  const leadEvidence = evidence[lead.slug];
+  const remaining = projects.filter((project) => project !== lead);
+
   return (
-    <section id="projects" aria-labelledby="projects-title" className="bg-ground px-[3vw] pb-[8vh] pt-[8vh]">
-      <div className="mx-auto max-w-[1500px]">
-        <header className="mb-[6vh] grid gap-x-[3vw] border-t border-ink pt-4 md:grid-cols-[2fr_8fr]">
-          <p className="folio text-vermilion">№ 04 — Selected work <span className="text-ink/70">({pad(projects.length)})</span></p>
-          <h2 id="projects-title" className="display text-[clamp(3rem,9vw,9rem)] font-light leading-[.9]">
-            <WordsInView text="Case studies" />
-          </h2>
-        </header>
-        {projects.map((p, i) => <ProjectSpread key={p.slug} project={p} index={i} />)}
+    <section id="projects" aria-labelledby="projects-title" className="portfolio-shell portfolio-work">
+      <header className="portfolio-work-heading">
+        <h2 id="projects-title" className="display">Selected work</h2>
+        <span className="folio">{projects.length} case studies</span>
+      </header>
+      <article className="portfolio-project-lead">
+        <div className="portfolio-project-lead-copy">
+          <h3 className="display">{lead.slug === "sra" ? "Smart Requirements Analyzer" : lead.fullTitle || lead.title}</h3>
+          <p>{leadEvidence?.description || lead.tagline}</p>
+          <CaseLink project={lead} className="portfolio-text-link">Read the case study <span aria-hidden="true">↗</span></CaseLink>
+        </div>
+        {leadEvidence?.rows && (
+          <div className="portfolio-project-exhibit">
+            {leadEvidence.label && <p className="folio">{leadEvidence.label}</p>}
+            <EvidenceRows rows={leadEvidence.rows} commands={lead.slug === "sra"} />
+            {lead.slug === "sra" && (
+              <div className="portfolio-source">
+                <a className="portfolio-text-link" href="https://github.com/Aniket-a14/SRA/blob/61239e40e778b5e7ce12adf8ef1b55d61a8d2f81/cli/src/commands/check.js#L527-L529">
+                  check.js · evidence ranking <span aria-hidden="true">↗</span>
+                </a>
+                <pre><code>{`return findEvidence(scan, text, { limit: SUGGEST_MAX_FILES })
+  .filter(e => e.score >= SUGGEST_MIN_SCORE)
+  .map(e => e.file);`}</code></pre>
+              </div>
+            )}
+          </div>
+        )}
+      </article>
+      <div className="portfolio-project-index">
+        {remaining.map((project) => {
+          const item = evidence[project.slug];
+          return (
+            <article key={project.slug}>
+              <h3 className="display">
+                <CaseLink project={project} className="portfolio-project-title">{project.title} <span aria-hidden="true">↗</span></CaseLink>
+              </h3>
+              <p>{item?.description || project.tagline}</p>
+              {item?.rows && <EvidenceRows rows={item.rows} />}
+              {item?.check && <blockquote className="portfolio-project-check">{item.check}</blockquote>}
+              {item?.months && (
+                <figure className="portfolio-project-window">
+                  <div className="portfolio-months" aria-hidden="true">
+                    {Array.from({ length: item.months }, (_, month) => <span key={month} />)}
+                  </div>
+                  <figcaption>{item.months} monthly observations per crime type. Too few to separate seasonality from trend.</figcaption>
+                </figure>
+              )}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

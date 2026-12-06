@@ -13,7 +13,6 @@ export const TransitionProvider = ({ children }) => {
   const [transitionText, setTransitionText] = useState("");
   const [direction, setDirection] = useState("down");
   const [transitionType, setTransitionType] = useState("default");
-  const [isInitialLoadComplete, setIsInitialLoadComplete] = useState(false);
 
   React.useEffect(() => {
     if (isTransitioning) {
@@ -26,28 +25,24 @@ export const TransitionProvider = ({ children }) => {
 
   const navigate = (href, text, dir, type = "default") => {
     const isSection = !href.startsWith('/');
-    const isHome = pathname === "/";
+    if (isSection && pathname === "/") {
+      window.dispatchEvent(new CustomEvent("nav-scroll", { detail: { target: href.replace("#", "") } }));
+      return;
+    }
+    if (pathname === href) return;
 
-    if (!isSection && pathname === href) return;
+    const destination = isSection ? `/#${href}` : href;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      router.push(destination);
+      return;
+    }
 
     setIsTransitioning(true);
     setTransitionText(text);
     setDirection(dir);
     setTransitionType(type);
 
-    setTimeout(() => {
-      if (isSection) {
-        if (isHome) {
-          const target = href.replace('#', '');
-          window.dispatchEvent(new CustomEvent('nav-scroll', { detail: { target } }));
-          setTimeout(() => setIsTransitioning(false), 500);
-        } else {
-          router.push(`/#${href}`);
-        }
-      } else {
-        router.push(href);
-      }
-    }, 800);
+    setTimeout(() => router.push(destination), 800);
   };
 
   return (
@@ -56,9 +51,7 @@ export const TransitionProvider = ({ children }) => {
       isTransitioning,
       transitionText,
       direction,
-      transitionType,
-      isInitialLoadComplete,
-      setIsInitialLoadComplete
+      transitionType
     }}>
       {children}
       <GlobalTransition />

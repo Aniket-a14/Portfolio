@@ -27,7 +27,7 @@ export default async function Experience() {
     <section id="experience" aria-labelledby="experience-title" className="bg-ground px-[3vw] pb-[10vh] pt-[8vh]">
       <div className="mx-auto max-w-[1500px]">
         <header className="mb-[6vh] grid items-baseline gap-x-[3vw] border-t border-ink pt-4 md:grid-cols-[2fr_6fr_3fr]">
-          <p className="folio text-vermilion">№ 05 — Curriculum vitae</p>
+          <p className="folio text-vermilion">Curriculum vitae</p>
           <h2 id="experience-title" className="display text-[clamp(2.6rem,6.4vw,6.4rem)] font-light leading-none">
             <WordsInView text="Experience" />
           </h2>

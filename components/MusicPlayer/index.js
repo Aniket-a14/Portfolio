@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { musicTracks } from "@/lib/data";
-import { useTransitionContext } from "@/components/providers/TransitionProvider";
 
 const LANGS = ["All", "English", "Hindi"];
 
@@ -56,16 +55,14 @@ const Glyph = ({ name }) => (
 );
 
 /**
- * Floating record in the bottom-left corner of every page. Opening it shows the
+ * The masthead soundtrack button opens the
  * YouTube player (visible, per YouTube's embed rules) with our own controls, an
  * English / Hindi filter and the track list. Nothing loads or plays until the visitor
  * opens it and presses play; closing the card pauses the music.
  */
 export default function MusicPlayer() {
-  const { isInitialLoadComplete } = useTransitionContext();
   const [open, setOpen] = useState(false);
-  const [ask, setAsk] = useState(false);
-  const [engaged, setEngaged] = useState(false); // the player is created once the card is opened or music accepted
+  const [engaged, setEngaged] = useState(false); // the player is created once requested
   const [lang, setLang] = useState("All");
   const [currentId, setCurrentId] = useState(musicTracks[0].id);
   const [ready, setReady] = useState(false);
@@ -77,9 +74,10 @@ export default function MusicPlayer() {
 
   const hostRef = useRef(null);
   const playerRef = useRef(null);
-  const discRef = useRef(null);
+  const openerRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const live = useRef({ queue: [], currentId: musicTracks[0].id, playing: false, fails: 0 });
-  const wantPlay = useRef(false); // "Play music" was clicked before the player finished loading
+  const wantPlay = useRef(false);
 
   const queue = useMemo(() => musicTracks.filter((t) => lang === "All" || t.lang === lang), [lang]);
   const track = musicTracks.find((t) => t.id === currentId) || musicTracks[0];
@@ -146,29 +144,6 @@ export default function MusicPlayer() {
     return () => { cancelled = true; };
   }, [open, engaged, step]);
 
-  // Offer the music once, a moment after the intro, unless the visitor already said no.
-  useEffect(() => {
-    if (!isInitialLoadComplete) return;
-    let said = null;
-    try { said = window.localStorage.getItem("music-prompt"); } catch { /* storage blocked: just ask */ }
-    if (said === "no") return;
-    const id = setTimeout(() => setAsk(true), 2500);
-    return () => clearTimeout(id);
-  }, [isInitialLoadComplete]);
-
-  const decline = useCallback(() => {
-    setAsk(false);
-    try { window.localStorage.setItem("music-prompt", "no"); } catch { /* ignore */ }
-  }, []);
-
-  // Starting playback needs a click: this is it. The music plays in the background; the card stays closed.
-  const accept = () => {
-    setAsk(false);
-    setEngaged(true);
-    if (playerRef.current && ready) playerRef.current.playVideo();
-    else wantPlay.current = true;
-  };
-
   // Progress while playing.
   useEffect(() => {
     if (!playing) return;
@@ -185,22 +160,26 @@ export default function MusicPlayer() {
       setPlaying(false);
     }
     setOpen(false);
-    discRef.current?.focus();
+    openerRef.current?.focus();
   }, []);
 
   useEffect(() => {
+    const on = () => {
+      if (open) { close(); return; }
+      openerRef.current = document.activeElement;
+      setOpen(true);
+    };
+    window.addEventListener("music:open", on);
+    return () => window.removeEventListener("music:open", on);
+  }, [close, open]);
+
+  useEffect(() => {
     if (!open) return;
+    closeButtonRef.current?.focus();
     const onKey = (e) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
-
-  useEffect(() => {
-    if (!ask) return;
-    const onKey = (e) => e.key === "Escape" && decline();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [ask, decline]);
 
   const toggle = () => {
     const p = playerRef.current;
@@ -216,7 +195,6 @@ export default function MusicPlayer() {
       const p = playerRef.current;
       if (playing) { p?.pauseVideo?.(); return; }
       if (p && ready) { setMessage(""); p.playVideo(); return; }
-      setAsk(false);
       setEngaged(true);
       wantPlay.current = true;
     };
@@ -251,40 +229,17 @@ export default function MusicPlayer() {
 
   return (
     <>
-      {ask && !open && !playing && (
-        <div
-          role="dialog"
-          aria-labelledby="music-ask-title"
-          className="fixed bottom-[5.2rem] right-4 z-40 w-[min(19rem,calc(100vw-2rem))] border border-ink bg-ground p-4 shadow-[6px_6px_0_0_rgb(var(--hard-shadow))] md:bottom-[5.6rem] md:right-6"
-        >
-          <p className="folio text-[11px] text-vermilion">Soundtrack</p>
-          <p id="music-ask-title" className="display mt-1 text-[1.35rem] font-light leading-[1.15]">Want some music while you look around?</p>
-          <p className="mt-1.5 text-[.88rem] leading-snug text-ink/70">A short playlist in English and Hindi. Pause it any time.</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button
-              type="button"
-              onClick={accept}
-              className="border border-ink bg-ink px-4 py-2.5 text-[.88rem] font-medium text-ground transition-colors hover:border-vermilion hover:bg-vermilion"
-            >
-              Play music
-            </button>
-            <button type="button" onClick={decline} className="border-b border-ink py-2 text-[.88rem] font-medium hover:border-vermilion hover:text-vermilion">
-              No thanks
-            </button>
-          </div>
-        </div>
-      )}
       <div
         id="music-player"
         role="region"
         aria-label="Music player"
         aria-hidden={!open}
         data-lenis-prevent
-        className={`${open ? "" : "invisible pointer-events-none"} fixed bottom-[5.2rem] right-4 z-40 w-[min(20rem,calc(100vw-2rem))] border border-ink bg-ground p-3 shadow-[6px_6px_0_0_rgb(var(--hard-shadow))] md:right-6 md:bottom-[5.6rem]`}
+        className={`${open ? "" : "invisible pointer-events-none"} fixed right-4 top-[4.5rem] z-[60] w-[min(20rem,calc(100vw-2rem))] border border-ink bg-ground p-3 shadow-[6px_6px_0_0_rgb(var(--hard-shadow))] md:right-6`}
       >
         <div className="mb-2 flex items-center justify-between">
           <p className="folio text-[11px] text-vermilion">{playing ? "Now playing" : "Music"}</p>
-          <button type="button" onClick={close} className="folio -mr-1 px-2 py-2 text-[11px] hover:text-vermilion focus-visible:text-vermilion">Close ×</button>
+          <button ref={closeButtonRef} type="button" onClick={close} className="folio -mr-1 px-2 py-2 text-[11px] hover:text-vermilion focus-visible:text-vermilion">Close ×</button>
         </div>
 
         {/* YouTube's embed rules require the player to be visible (at least 200 x 200) while it plays. */}
@@ -380,24 +335,6 @@ export default function MusicPlayer() {
         </ol>
       </div>
 
-      <button
-        ref={discRef}
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-expanded={open}
-        aria-controls="music-player"
-        aria-label={open ? "Close music player" : playing ? "Open music player (playing)" : "Open music player"}
-        className="fixed bottom-4 right-4 z-40 h-14 w-14 rounded-full md:bottom-6 md:right-6"
-      >
-        <span
-          aria-hidden="true"
-          className={`relative block h-full w-full rounded-full shadow-[0_0_0_1px_rgb(var(--ink)),0_6px_18px_rgb(var(--ink)/.25)] ${playing ? "motion-safe:animate-[spin_3.4s_linear_infinite]" : ""}`}
-          style={{ background: "radial-gradient(circle, rgb(var(--vermilion-fill)) 0 22%, rgb(13 11 9) 23% 100%)" }}
-        >
-          <span className="absolute inset-[10%] rounded-full border border-[rgb(235_231_221/.2)]" />
-          <span className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] h-[6px] w-[6px] rounded-full bg-[rgb(235_231_221)]" />
-        </span>
-      </button>
     </>
   );
 }

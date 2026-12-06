@@ -143,7 +143,7 @@ export default async function ProjectDetailPage({ params }) {
           </h1>
 
           {frontmatter.tagline && (
-            <p className="display mt-8 max-w-[30em] text-[clamp(1.3rem,2.4vw,2.2rem)] font-light italic leading-[1.25] text-ink/70">
+            <p className="mt-6 max-w-[55ch] text-[clamp(1.1rem,2vw,1.6rem)] leading-[1.45] text-ink/75">
               {frontmatter.tagline}
             </p>
           )}
@@ -162,24 +162,6 @@ export default async function ProjectDetailPage({ params }) {
           )}
         </div>
       </header>
-
-      {/* ---------------- Cover plate ---------------- */}
-      <figure className={SHELL}>
-        <div className="relative w-full overflow-hidden border border-ink bg-ink/[0.04] p-2.5">
-          <Image
-            src={frontmatter.image}
-            alt={`${frontmatter.title} interface`}
-            width={3360}
-            height={2280}
-            priority
-            sizes="(max-width: 1240px) 100vw, 1240px"
-            className="h-auto w-full object-contain"
-          />
-        </div>
-        <figcaption className="folio mt-3 text-[11px] text-ink/70">
-          Fig. 1 — {frontmatter.title}{frontmatter.status ? `, ${frontmatter.status}` : ""}
-        </figcaption>
-      </figure>
 
       {/* ---------------- Specification sheet ---------------- */}
       <section aria-label="Project details" className={`${SHELL} mt-14`}>
@@ -242,6 +224,22 @@ export default async function ProjectDetailPage({ params }) {
             <article id="case-study" className="case-study max-w-none">
               {mdx}
             </article>
+
+            {frontmatter.image && (
+              <figure className="mt-12 border-t border-ink/20 pt-5">
+                <Image
+                  src={frontmatter.image}
+                  alt={slug === "crime-analysis-project" ? "Crime Analysis dashboard" : `${frontmatter.title} project website`}
+                  width={3360}
+                  height={2280}
+                  sizes="(max-width: 768px) 92vw, 680px"
+                  className="h-auto w-full"
+                />
+                <figcaption className="mt-2 text-sm text-ink/70">
+                  {slug === "crime-analysis-project" ? "The dashboard" : "The project website"}
+                </figcaption>
+              </figure>
+            )}
 
             {frontmatter.stack?.length > 0 && (
               <section className="mt-24 border-t border-ink/10 pt-10">
